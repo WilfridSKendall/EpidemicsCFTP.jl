@@ -46,6 +46,13 @@ pdf-format:  test docs/build/$(MODULE).pdf
 	echo "\\renewcommand\\thepart{\\Alph{part}}"        >> docs/build/custom.sty
 	latexmk -cd -g -xelatex -shell-escape docs/build/$(MODULE).tex
 
+quick-pdf-format: docs/build/$(MODULE).pdf
+	echo "\\setmonofont[Scale = 0.75]{JuliaMono}"        > docs/build/custom.sty
+	echo "\\chapterstyle{verville}"                     >> docs/build/custom.sty
+	echo "\\renewcommand{\\afterpartskip}{\\vfil}"      >> docs/build/custom.sty
+	echo "\\renewcommand\\thepart{\\Alph{part}}"        >> docs/build/custom.sty
+	latexmk -cd -g -xelatex -shell-escape docs/build/$(MODULE).tex
+
 # Serve documentation (not yet working)
 view: serve
 	xdg-open http://127.0.0.1:8000	

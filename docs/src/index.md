@@ -141,10 +141,8 @@ an `S-I-R` epidemic trajectory
 [![Unconditional evolution, algorithmic time 0. Left: incidents. Right: superimposed trajectory.](image/tutorial-iv0-ev0.png)](@id Figure-3.1)
 ```@example CFTP
 initial  = SIR(0.0, 5, 1, 0);
-
 duration = 2.0;
 α, β     = 0.2, 1.5;
-
 iv0 = rand(rng,Innovation(initial.n, AI[], duration=duration, α=α, β=β)) ;
 ev0 = Evolution(initial, iv0)
                                                                # hide
@@ -200,7 +198,6 @@ removals
 to occur at times
 ```@example CFTP
 initial  = SIR(0.0, 5, 1, 0);
-
 duration = 2.0;
 α, β     = 0.4, 1.5;
 
@@ -274,7 +271,7 @@ depict("tutorial-evmin2-evmax2", new_figure(                   # hide
     imagetype="png", strict=true,                              # hide
 ) ; nothing                                                    # hide
 ```
-[![Conditional evolution, algorithmic time 2. Left: minimal. Right: maximal.](image/tutorial-evmin2-evmax2.png)](@id Figure-3.5)](@id Figure-3.5) 
+[![Conditional evolution, algorithmic time 2. Left: minimal. Right: maximal.](image/tutorial-evmin2-evmax2.png)](@id Figure-3.5)]
 
 ```@example CFTP
 civ3   = rand(rng,civ0)    ;

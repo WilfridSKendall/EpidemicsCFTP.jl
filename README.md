@@ -4,6 +4,8 @@ This is a `julia` package, currently under development,
 which is intended to implement Coupling from the Past (CFTP) 
 for `SIR` epidemics with observed removals.
 
+![](/home/wilfrid/ms/PerfectEpidemics/julia/EpidemicsCFTP/docs/build/image/cover.png)
+
 Requirements
 ------------
 The package is implemented using `Julia` 1.13.3 (as of `23-11-2026`)

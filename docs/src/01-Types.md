@@ -64,9 +64,9 @@ key_template = new_figure(key_template,                            # hide
     ) ;                                                            # hide
                                                                    # hide
 push!(key_template, Scale.y_continuous(                            # hide
-        labels=(initial.n ≤ EpidemicsUtilities.MAXPOP ?            # hide
-        i -> EpidemicsUtilities.timelinelabels_circled(i; n=initial.n) : # hide
-        i -> EpidemicsUtilities.timelinelabels_bracketed(i; n=initial.n))), # hide
+    labels=(initial.n ≤ EpidemicsUtilities.MAXPOP ?                # hide
+    i -> EpidemicsUtilities.timelinelabel_circled(i; n=initial.n) :    # hide
+    i -> EpidemicsUtilities.timelinelabel_bracketed(i; n=initial.n))), # hide
     ) ;                                                            # hide
                                                                    # hide
 x, dx = 0.1, 0.18                                                  # hide

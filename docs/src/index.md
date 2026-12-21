@@ -35,10 +35,15 @@ ev1 = ev0 ⋄ iv1 ;
                                                              # hide
 figure_zones2a = draw_regions!(deepcopy(incidents_template), # hide
     duration, ev1, theme=theme, select=BOUNDARIES | REGIONS) # hide
+depict("cover", new_figure(                                  # hide
+    draw_evolution!(deepcopy(figure_zones2a), ev1, duration, # hide
+        terse=false, theme=theme, select=MOST)),             # hide
+    imagetype="png", strict=true,                            # hide
+) ;  nothing                                                 # hide
 depict("snapshot2-adorned", new_figure(                      # hide
     draw_evolution!(deepcopy(figure_zones2a), ev1, duration, # hide
         theme=theme, select=MOST | LFE | NFZ)),              # hide
-    imagetype="png"                                      # hide
+    imagetype="png", strict=true,                            # hide
 ) ;  nothing                                                 # hide
 ```
 
@@ -79,10 +84,11 @@ to vary the incident-based simulation so that:
 2. successive trajectories maintain the conditioning on active (observed) removals;
 3. there is sufficient monotonicity to permit construction of a classical CFTP algorithm.
 
-[Figure 1.1](@ref Figure-1.1) shows a single step.
-It is replicated on the cover page, with extra information added to the nodes.
+[Figure 1.1](@ref Figure-1.1) shows a single step plus "least feasible epidemic" 
+and "no-fly zone".
+It is replicated on the cover page, without zones and adding extra information to inscribed nodes.
 
-[![Snap-shot of single algorithmic time step with additional structures.](image/snapshot2-adorned.png)](@id Figure-1.1)
+[![Snap-shot of single algorithmic time step with additional structure.](image/snapshot2-adorned.png)](@id Figure-1.1)
 
 
 ## Information 
@@ -155,7 +161,7 @@ tutorial_ev0 = new_figure(                                     # hide
                                                                # hide
 depict("tutorial-iv0-ev0", new_figure(                         # hide
     hstack(tutorial_iv0, tutorial_ev0)),                       # hide
-    imagetype="png"                                        # hide
+    imagetype="png", strict=true,                              # hide
 ) ; nothing                                                    # hide
                                                                # hide
 ev0                                                            # hide
@@ -180,7 +186,7 @@ tutorial_ev1 = new_figure(                                     # hide
                                                                # hide
 depict("tutorial-iv1-ev1", new_figure(                         # hide
     hstack(tutorial_iv1, tutorial_ev1)),                       # hide
-    imagetype="png"                                        # hide
+    imagetype="png", strict=true,                              # hide
 ) ; nothing                                                    # hide
 ev1                                                            # hide
 ```
@@ -221,7 +227,7 @@ tutorial_evmax0 = new_figure(                                  # hide
                                                                # hide
 depict("tutorial-evmin0-evmax0", new_figure(                   # hide
     hstack(tutorial_evmin0, tutorial_evmax0)),                 # hide
-    imagetype="png"                                        # hide
+    imagetype="png", strict=true,                              # hide
 ) ; nothing                                                    # hide
 ```
 [![Conditional evolution, algorithmic time 0. Left: minimal. Right: maximal.](image/tutorial-evmin0-evmax0.png)](@id Figure-3.3) 
@@ -246,7 +252,7 @@ tutorial_evmax1 = new_figure(                                  # hide
                                                                # hide
 depict("tutorial-evmin1-evmax1", new_figure(                   # hide
     hstack(tutorial_evmin1, tutorial_evmax1)),                 # hide
-    imagetype="png"                                        # hide
+    imagetype="png", strict=true,                              # hide
 ) ; nothing                                                    # hide
 ```
 [![Conditional evolution, algorithmic time 1. Left: minimal. Right: maximal.](image/tutorial-evmin1-evmax1.png)](@id Figure-3.4) 
@@ -265,7 +271,7 @@ tutorial_evmax2 = new_figure(                                  # hide
                                                                # hide
 depict("tutorial-evmin2-evmax2", new_figure(                   # hide
     hstack(tutorial_evmin2, tutorial_evmax2)),                 # hide
-    imagetype="png"                                        # hide
+    imagetype="png", strict=true,                              # hide
 ) ; nothing                                                    # hide
 ```
 [![Conditional evolution, algorithmic time 2. Left: minimal. Right: maximal.](image/tutorial-evmin2-evmax2.png)](@id Figure-3.5)](@id Figure-3.5) 
@@ -284,7 +290,7 @@ tutorial_evmax3 = new_figure(                                  # hide
                                                                # hide
 depict("tutorial-evmin3-evmax3", new_figure(                   # hide
     hstack(tutorial_evmin3, tutorial_evmax3)),                 # hide
-    imagetype="png"                                        # hide
+    imagetype="png", strict=true,                              # hide
 ) ; nothing                                                    # hide
 ```
 [![Conditional evolution, algorithmic time 3. Left: minimal. Right: maximal.](image/tutorial-evmin3-evmax3.png)](@id Figure-3.6) 

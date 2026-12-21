@@ -109,7 +109,7 @@ depict("key", new_figure(key_template,                             # hide
         text(x1+12dx, 0.53, "Killed Removal",     hcenter),        # hide
         text(x1+14dx, 0.35, "CRemoval",           hcenter),        # hide
         fontsize(6pt))),                                           # hide
-    ), imagetype="png")                                        # hide
+    ), imagetype="png", strict=true)                               # hide
                                                                    # hide
 set_default_plot_size(theme.figwidth, theme.figheight)             # hide
 ```

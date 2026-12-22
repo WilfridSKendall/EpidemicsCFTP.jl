@@ -6,14 +6,17 @@ module EpidemicsCFTP
 using DocStringExtensions
 @template DEFAULT =
     """
-    $(SIGNATURES)
+    ------------------
+    $(TYPEDSIGNATURES)
     $(DOCSTRING)
+    ------------------
     """
-@template (FUNCTIONS, METHODS, MACROS) =
+@template (TYPES) =
     """
-    $(SIGNATURES)
+    ------------------
+    $(TYPEDEF)
     $(DOCSTRING)
-    $(METHODLIST)
+    ------------------
     """
 
 loc     = dirname(dirname(pathof(EpidemicsCFTP)))

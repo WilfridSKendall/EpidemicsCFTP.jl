@@ -304,6 +304,16 @@ Instances should always possess fields as given in the table.
 | `t0`          | `Real`                       | **keyword**  | `                 | computed if `-∞`  |
 | `duration`    | `Real`                       | **keyword**  | `                 | computed if `∞`   |
 
+**NOTE:** these field names correspond to the terminology of [ConnorKendall-2026](@citet) with one exception.
+In this `julia` implementation, `history` represents only the 
+(chronologically ordered) list of activated incidents: 
+however in [Connor and Kendall](@cite ConnorKendall-2026)
+the activated incident list
+invariably occurs in combination with the initial process state, 
+making it expositionally convenient there
+to speak of the history as a _tuple_ formed by (a) the initial process state
+and (b) the list of activated incidents.
+
 
 #### Unconditioned `Evolution`
 

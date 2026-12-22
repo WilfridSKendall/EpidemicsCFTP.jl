@@ -1101,7 +1101,7 @@ history = AbstractIncident[R(0.5, 4), I(0.6, 5, 6)]
 start   = EpidemicsCFTP.create_start(initial, history) 
 
 # output
-AbstractInfection[ℳᑉ[-∞]⁰ᑉ¹,ℳᑉ[-∞]¹ᑉ²,ℳᑉ[-∞]²ᑉ³,ℳᑉ[-∞]³ᑉ⁴,ℳᑉ[-∞]⁴ᑉ⁵,ℐ₀.₆₀⁵ᑉ⁶,
+AbstractInfection[ℳᑉ₀.₀₀⁰ᑉ¹,ℳᑉ₀.₀₀¹ᑉ²,ℳᑉ₀.₀₀²ᑉ³,ℳᑉ₀.₀₀³ᑉ⁴,ℳᑉ₀.₀₀⁴ᑉ⁵,ℐ₀.₆₀⁵ᑉ⁶,
     ℳᑉ[∞]⁶ᑉ⁷]
 
 ```
@@ -1114,7 +1114,7 @@ function create_start(z0::SIR, hist::Vector{AbstractIncident})::Vector{AbstractI
     # If time line `k` is strictly higher than the ultimate number infected,
     # then `start` time is `+Inf` (this is precisely when it will never be infected).
     # Otherwise `finis` time is provisionally set to `-Inf`.
-    start = AIF[k > z0.r + z0.i ? IM(Inf, k-1, k) : IM(-Inf, k-1, k) for k in 1:z0.n]
+    start = AIF[k > z0.r + z0.i ? IM(Inf, k-1, k) : IM(z0.t, k-1, k) for k in 1:z0.n]
     
     # Over-write for known infection incidents the history `hist`.
     for x ∈ [z for z ∈ hist if z isa OI]
@@ -1283,7 +1283,7 @@ ev = CEvolution(initial, AI[C(4,1)])
 iv = Innovation(2, AI[I(4.2,1,2), R(4.9,2), C(4,1)])
 LFE = laziest_feasible_evolution(5, ev, iv)
 perpetuated = P[z for z ∈ LFE if z isa P]
-NFZ1 = repeat([-Inf], ev.initial.n)
+NFZ1 = repeat([ev.initial.t], ev.initial.n)
 for z ∈ [z for z ∈ inactive_removals(ev, iv) if z < ev.finis[z.target]]
     NFZ1[z.target] = max(NFZ1[z.target], z.t)
 end
@@ -1292,8 +1292,8 @@ compute_nofly(ev, iv.infections ∪ perpetuated, NFZ2)[2]
 
 # output
 2-element Vector{Float64}:
- -Inf
-   4.9
+ 0.0
+ 4.9
 ```
 
 Note the source-code also contains many commented-out assertions!
@@ -1485,7 +1485,7 @@ infections = AIF[XI(1.5,3,4), I(2.2,2,3), XI(2.3,1,4), XI(3.1,3,4), XI(3.2,3,4),
 removals   = AIR[R(3.4,4)]
 cremovals  = C[C(1,1)]
 chron      = sort(infections ∪ removals ∪ cremovals)
-NFZ        = [-Inf, -Inf, -Inf, 3.4]
+NFZ        = [0.0, 0.0, 0.0, 3.4]
 ev         = CEvolution(SIR(0,3,1,0), chron; NFZ=NFZ)
 EpidemicsCFTP.is_correct_NFZ(ev)
 
@@ -1496,7 +1496,7 @@ true
 function is_correct_NFZ(ev::CEvolution)::Bool
 # import EpidemicsCFTP: evolution_history, EmployedRemoval, ExpungedInfection,
 #                       ExpungedInfectionGivesValidTrajectory
-    if all(t==-Inf for t in ev.NFZ)                                                        # <1>
+    if all(t==ev.initial.t for t in ev.NFZ)                                                        # <1>
         return true
     end
     expunged   = filter(z -> z isa ExpungedInfection, ev.infections)                        # <2>
@@ -1522,7 +1522,7 @@ function is_correct_NFZ(ev::CEvolution)::Bool
         end
     end
 end
-# 1. Return `true` if `NFZ` is filled with `-Inf`.
+# 1. Return `true` if `NFZ` is filled with `ev.initial.t`.
 # 2. List the `ExpungedInfection`s in the `infections` field. Return `true` if this is empty.
 # 3. Construct a dictionary mapping `history` to `trajectory[2:end]` so that each incident in
 # `ev.history` is mapped to the state of the epidemic at the time of the incident.

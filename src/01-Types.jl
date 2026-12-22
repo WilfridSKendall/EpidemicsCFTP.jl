@@ -960,7 +960,7 @@ julia> iv = Innovation(initial.n, [NF(14,1,2),P(10,1,2)],[R(4,3),R(2, 2)],[C(0,1
 julia> ev = Evolution(initial, iv) ;
 
 julia> ev.start
-AbstractInfection[ℳᑉ[-∞]⁰ᑉ¹,ℳᑉ[∞]¹ᑉ²,ℳᑉ[∞]²ᑉ³]
+AbstractInfection[ℳᑉ₀.₀₀⁰ᑉ¹,ℳᑉ[∞]¹ᑉ²,ℳᑉ[∞]²ᑉ³]
 julia> ev.finis
 AbstractRemoval[𝒞₀.₀₀¹,ℳ⁺[∞]²,ℳ⁺[∞]³]
 ```
@@ -1264,11 +1264,8 @@ function CEvolution(ev::AbstractEvolution, iv::AbstractInnovation;
     # Use `iv` to propose re-marks for `CRemoval`s of `ev`.
     recomputed_cremovals  = resulting_cremovals(ev, iv.cremovals)
     
-    # Classifications depend only on information prior to last `CRemoval`.
-    if t0 == -Inf
-        t0 = minimum(z.t for z in ev.chronology) # Note this chronology will include `initial`!
-    end
-    if duration==Inf
+    t0 = ((t0 == -Inf) ? ev.initial.t : t0)                                 # <1>
+    if duration==Inf                                                        # <2>
         duration = (isempty(recomputed_cremovals) ? 0.0 
                     : maximum(z.t for z in recomputed_cremovals)) - t0
     end
@@ -1277,14 +1274,14 @@ function CEvolution(ev::AbstractEvolution, iv::AbstractInnovation;
     perpetuated_infections = P[z for z ∈ LFE if z isa P] 
     
     # Compute `NFZ` part (I).
-    NFZ1 = repeat([-Inf], ev.initial.n)                                     # <1>
+    NFZ1 = repeat([t0], ev.initial.n)                                       # <3>
     for z ∈ [z for z ∈ removals if z < ev.finis[z.target]]
         NFZ1[z.target] = max(NFZ1[z.target], z.t)
     end
     NFZ2 = accumulate(max, NFZ1)
 
     # Compute `NFZ` part (II).
-    processed_infections, nofly_bound =                                     # <2>
+    processed_infections, nofly_bound =                                     # <4>
         compute_nofly(ev, iv.infections ∪ perpetuated_infections, NFZ2)
     
     # Return the new `CEvolution`: NOTE it is built using a new `Innovation` `iv_mod`!
@@ -1292,11 +1289,16 @@ function CEvolution(ev::AbstractEvolution, iv::AbstractInnovation;
     return CEvolution(ev.initial, iv_mod; LFE=LFE, NFZ1=NFZ1, NFZ2=NFZ2,
                       NFZ=nofly_bound, size=size, t0=t0, duration=duration)
 end
-# 1. Initial computation of `NFZ2`, a **list of times** 
+# 1. If not otherwise specified, 
+# the initial time `t0` is reset to the time of the `initial` state.
+# 2. If not otherwise specified, 
+# the `duration` is set to the time of the last `CRemoval`, or to `0.0`
+# if there are no `CRemovals`.
+# 3. Initial computation of `NFZ2`, a **list of times** 
 # indexed by time line ("level"), where each time is initially defined as
 # the supremum of times of **inactivated** `Removal`s at given level or 
 # below. So the envelope increases monotonically with level.
-# 2. The logic of the calculations in `compute_nofly` requires
+# 4. The logic of the calculations in `compute_nofly` requires
 # very careful attention!
 
 @doc """

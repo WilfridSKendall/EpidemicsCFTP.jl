@@ -113,12 +113,7 @@ depict("key", new_figure(key_template,                             # hide
                                                                    # hide
 set_default_plot_size(theme.figwidth, theme.figheight)             # hide
 ```
-
-<<<<<<< HEAD
-FIGURE! [Recognition chart for various varieties of abstract incidents.](image/key.pdf)
-=======
 [![Recognition chart for various varieties of abstract incidents.](image/key.png)](@id Figure-4.1) 
->>>>>>> develop
 
 #### `AbstractRemoval`
 `AbstractRemoval` is a generic sub-type of [`AbstractIncident`](@ref),

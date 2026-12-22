@@ -237,28 +237,28 @@ end
     innov1         = Innovation(n, I[I(1,1,2), I(2,2,3)], R[], C[C(3,2)])
     evol1          = CEvolution(initial, innov1)
     @test evol1.history == AI[I(1,1,2),       I(2,2,3),   C(3,2)]
-    @test evol1.start   == AIF[IM(-Inf,0,1),  I(1,1,2),   I(2,2,3)]
+    @test evol1.start   == AIF[IM(0.0,0,1),  I(1,1,2),   I(2,2,3)]
     @test evol1.finis   == AIR[C(3,2),       RM(Inf,2),  RM(Inf,3)]
     
     # Testing a fast `CEvolution`
     innov2         = Innovation(n, I[I(0,1,2), I(0,2,3)], R[], C[C(3,2)])
     evol2          = CEvolution(initial, innov2)
     @test evol2.history == AI[I(0,1,2),       I(0,2,3),   C(3,2)  ]
-    @test evol2.start   == AIF[IM(-Inf,0,1),  I(0,1,2),   I(0,2,3)]
+    @test evol2.start   == AIF[IM(0.0,0,1),  I(0,1,2),   I(0,2,3)]
     @test evol2.finis   == AIR[C(3,2),       RM(Inf,2),  RM(Inf,3)]
     
     # Testing a slow `CEvolution`
     innov3         = Innovation(n, I[I(2,1,2), I(3,2,3)], R[], C[C(2,2), C(3,3)])
     evol3          = CEvolution(initial, innov3)
     @test evol3.history == AI[I(2,1,2),      C(2,2),    I(3,2,3), C(3,3)]
-    @test evol3.start   == AIF[IM(-Inf,0,1), I(2,1,2),  I(3.0,2,3)      ]
+    @test evol3.start   == AIF[IM(0.0,0,1), I(2,1,2),  I(3.0,2,3)      ]
     @test evol3.finis   == AIR[C(2,2),       C(3,3),   RM(Inf,3)        ]
     
     # Notice here that `3` time line never starts!
     innov4         = Innovation(n, I[I(2,1,2)], R[], C[C(2,2), C(3,2)])
     evol4          = CEvolution(initial, innov4)
     @test evol4.history == AI[I(2.0,1,2),    C(2.0,2),  C(3.0,2)  ]
-    @test evol4.start   == AIF[IM(-Inf,0,1), I(2,1,2), IM(Inf,2,3)] 
+    @test evol4.start   == AIF[IM(0.0,0,1), I(2,1,2), IM(Inf,2,3)] 
     @test evol4.finis   == AIR[C(2,2),       C(3,2),   RM(Inf,3)  ]
 end 
 
@@ -311,7 +311,7 @@ begin
     dev2 = CEvolution(initial,
         AI[I(3,2,4),I(4,1,3),R(5,2),I(6,1,2),P(7,1,2),P(9,2,3),I(10,3,5),I(12,1,4),P(14,1,4),C(15,2),KI(20,1,5),KI(21,1,2),I(22,2,5),KI(23,1,2),I(28,2,4),KI(30,1,3),C(31,5),KR(34,1),KI(36,1,3),KI(37,2,3),KI(39,1,3),KI(40,1,4),KI(42,1,2),KI(43,2,3),KI(45,1,2),I(46,3,4),KI(47,1,4)];
         LFE=AI[P(7,1,2),P(9,2,3),P(14,1,4),C(15,2),I(22,2,5),C(31,5)],
-        NFZ=Real[-Inf,5,5,5,5]
+        NFZ=Real[0.0,5,5,5,5]
         )
 
     ddev2 = dev1 ⋄ div2
@@ -341,7 +341,7 @@ begin
     dev2 = CEvolution(initial,
         AI[I(4,3,4),I(6,2,3),NF(7,2,3),R(13,3),NF(14,3,4),P(15,1,2),I(20,1,3),I(21,1,3),C(24,3),KI(25,1,2),KI(26,1,2),KI(28,1,3),KI(29,1,3),KI(30,1,3),I(31,2,3),KI(34,1,4),R(36,4),KI(37,1,3),KR(38,1),P(40,2,4),I(41,4,5),I(44,4,5),KI(47,1,4),C(50,4),KI(54,1,3),KI(57,2,4)];
         LFE=AI[P(15,1,2),I(21,1,3),C(24,3),P(40,2,4),C(50,4)],
-        NFZ=Real[-Inf,7,14,36,36]
+        NFZ=Real[0.0,7,14,36,36]
         )
 
     ddev2 = dev1 ⋄ div2
@@ -370,7 +370,7 @@ begin
     dev2 = CEvolution(initial,
         AI[I(3,1,2),I(5,3,4),I(6,1,2),R(7,3),R(9,3),NF(11,3,4),I(12,1,2),I(15,1,3),I(16,1,2),I(17,1,2),I(18,3,5),C(19,2),KI(20,1,3),KI(24,1,3),KI(27,1,3),KI(28,1,2),KI(29,1,4),KI(30,1,3),KI(31,1,3),KI(32,1,2),R(33,5),KI(36,1,2),KI(37,1,2),C(38,2),KI(39,1,2),KI(40,1,3),KI(46,1,2),R(51,4),KI(52,1,5),KI(53,1,3),R(54,4)];
         LFE=AI[I(17,1,2),C(19,2),C(38,2)],
-        NFZ=Real[-Inf,-Inf,11,54,54]
+        NFZ=Real[0.0,0.0,11,54,54]
         )
 
     ddev2 = dev1 ⋄ div2
@@ -399,7 +399,7 @@ begin
     dev2 = CEvolution(initial,
         AI[I(2,1,2),P(3,1,2),XI(4,1,3),I(5,1,4),R(7,3),I(8,1,3),C(9,2),KI(13,1,3),KI(15,1,2),R(16,4),KI(18,1,3),I(24,2,5),C(28,2),I(29,3,5),I(30,3,4),KI(31,1,3),KI(32,1,2),KI(33,1,4),KI(34,1,2),KI(37,1,2)];
         LFE=AI[P(3,1,2),C(9,2),C(28,2)],
-        NFZ=Real[-Inf,-Inf,7,16,16]
+        NFZ=Real[0.0,0.0,7,16,16]
         )
 
     ddev2 = dev1 ⋄ div2

@@ -31,8 +31,8 @@ curves_template = plot(yintercept=1:initial.n,
 
 incidents_template = new_figure(curves_template,
     Scale.y_continuous(labels=(initial.n ≤ EpidemicsUtilities.MAXPOP ?
-        i -> EpidemicsUtilities.timelinelabels_circled(i; n=initial.n) :
-        i -> EpidemicsUtilities.timelinelabels_bracketed(i; n=initial.n))),
+        i -> EpidemicsUtilities.timelinelabel_circled(i; n=initial.n) :
+        i -> EpidemicsUtilities.timelinelabel_bracketed(i; n=initial.n))),
     Guide.yticks(ticks=collect(1:(initial.n))),
     Guide.ylabel("Time lines")) ;
 

@@ -171,7 +171,7 @@ end
     NFZ2       = accumulate(max, NFZ1)
     ev         = CEvolution(initial, infections ∪ removals ∪ cremovals,
                                 NFZ1=NFZ1, NFZ2=NFZ2)
-    @test ev.start == AIF[IM(-Inf,0,1), I(1,1,2), P(3,2,3)]
+    @test ev.start == AIF[IM(0.0,0,1), I(1,1,2), P(3,2,3)]
     @test ev.NFZ1  == Real[0, 0.5, 0.25]
     @test ev.NFZ2  == Real[0, 0.5, 0.5]
     @test ev.finis == AIR[C(2,1), C(4,2), RM(Inf,3)]

@@ -1,8 +1,8 @@
 # EpidemicsCFTP.jl
 
-This is a `julia` package, currently under development, 
-which is intended to implement Coupling from the Past (CFTP) 
-for `SIR` epidemics with observed removals.
+This is a `julia` package, currently under development, which is intended to implement Coupling from the Past (CFTP) for `SIR` epidemics with observed removals.
+
+![](docs/build/image/cover.png)
 
 Requirements
 ------------

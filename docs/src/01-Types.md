@@ -45,7 +45,7 @@ AbstractIncident
 
 The type [`AbstractIncident`](@ref) has sub-types
 [`AbstractRemoval`](@ref) and [`AbstractInfection`](@ref), generic incidents corresponding
-to potential removals and potential incidents respectively. Figure 4.1
+to potential removals and potential incidents respectively. [Figure 4.1](@ref Figure-4.1) 
 provides a visual key to the various concrete sub-types of 
 [`AbstractRemoval`](@ref) and [`AbstractInfection`](@ref).
 
@@ -64,9 +64,9 @@ key_template = new_figure(key_template,                            # hide
     ) ;                                                            # hide
                                                                    # hide
 push!(key_template, Scale.y_continuous(                            # hide
-        labels=(initial.n ≤ EpidemicsUtilities.MAXPOP ?            # hide
-        i -> EpidemicsUtilities.timelinelabels_circled(i; n=initial.n) : # hide
-        i -> EpidemicsUtilities.timelinelabels_bracketed(i; n=initial.n))), # hide
+    labels=(initial.n ≤ EpidemicsUtilities.MAXPOP ?                # hide
+    i -> EpidemicsUtilities.timelinelabel_circled(i; n=initial.n) :    # hide
+    i -> EpidemicsUtilities.timelinelabel_bracketed(i; n=initial.n))), # hide
     ) ;                                                            # hide
                                                                    # hide
 x, dx = 0.1, 0.18                                                  # hide
@@ -109,12 +109,16 @@ depict("key", new_figure(key_template,                             # hide
         text(x1+12dx, 0.53, "Killed Removal",     hcenter),        # hide
         text(x1+14dx, 0.35, "CRemoval",           hcenter),        # hide
         fontsize(6pt))),                                           # hide
-    ), imagetype="pdfonly")                                        # hide
+    ), imagetype="png", strict=true)                               # hide
                                                                    # hide
 set_default_plot_size(theme.figwidth, theme.figheight)             # hide
 ```
 
+<<<<<<< HEAD
 FIGURE! [Recognition chart for various varieties of abstract incidents.](image/key.pdf)
+=======
+[![Recognition chart for various varieties of abstract incidents.](image/key.png)](@id Figure-4.1) 
+>>>>>>> develop
 
 #### `AbstractRemoval`
 `AbstractRemoval` is a generic sub-type of [`AbstractIncident`](@ref),

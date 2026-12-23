@@ -1,6 +1,4 @@
-# Methods for display
-
-## Methods for displaying incidents
+# Methods for displaying incidents
 These definitions overload `Base.show`. Versions without `MIME"text/plain"`
 have
 only two arguments, and are "vanilla" versions which will be applied for 
@@ -15,7 +13,7 @@ Base.show(::IO, ::AbstractInfection)
 Base.show(::IO, ::MIME"text/plain", ::Vector{<:AbstractTimedOccurrence})
 ```
 
-## Methods for displaying states, innovations, and evolutions
+# Methods for displaying states, innovations, and evolutions
 ```@docs
 Base.show(::IO, ::MIME"text/plain", ::SIR)
 

@@ -47,8 +47,7 @@ depict("snapshot2-adorned", new_figure(                      # hide
 ) ;  nothing                                                 # hide
 ```
 
-# Introduction
-## Abstract
+# Abstract
 The
 [`julia`](https://julialang.org/) 
 package 
@@ -91,9 +90,9 @@ It is replicated on the cover page, without zones and adding extra information t
 [![Snap-shot of single algorithmic time step with additional structure.](image/snapshot2-adorned.png)](@id Figure-1.1)
 
 
-## Information 
+# Information 
 
-### General advice on installation
+## General advice on installation
 General advice on developing a `julia` package is given at 
 [`julialang.org/contribute/developing_package`](https://julialang.org/contribute/developing_package/).
 Here is a basic summary. Working in `pkg` mode (using `]` at `julia` prompt):
@@ -110,7 +109,7 @@ Here is a basic summary. Working in `pkg` mode (using `]` at `julia` prompt):
     - or `make pdf-format` (for `pdf` documentation).
     - or `make quick-pdf-format` (for `pdf` documentation _without_ running unit tests).
 
-### Specifics concerning `EpidemicsCFTP`  
+## Specifics concerning `EpidemicsCFTP`  
 ```@docs
 EpidemicsCFTP
 ```
@@ -127,8 +126,8 @@ Markdown.parse("""
 ```
 
 
-## Tutorial
-### Unconditional epidemic
+# Tutorial
+## Unconditional epidemic
 Consider the simulation of an `S-I-R` epidemic
 in a population of 6 individuals, with 1 initial infective.
 It is driven by an [`Innovation`](@ref) `iv0`,
@@ -191,7 +190,7 @@ ev1                                                            # hide
 [![Unconditional evolution, algorithmic time 1. Left: incidents. Right: superimposed trajectory.](image/tutorial-iv1-ev1.png)](@id Figure-3.2)
 
 
-### Conditional epidemic
+## Conditional epidemic
 Now consider an `S-I-R` epidemic conditioned by requiring
 removals
 ([`CRemoval`](@ref)s)
@@ -236,7 +235,7 @@ in algorithmic time, using the same [`Innovation`](@ref)s `civ1` then `civ2`,
 ```@example CFTP
 civ0   = Innovation(initial.n, AI[x for x in evmin0.cremovals], 
             duration=duration, α=α, β=β)
-civ1   = rand(rng,civ0)    ;
+civ1   = rand(rng,civ0);
 evmin1 = evmin0 ⋄ civ1 ;
 evmax1 = evmax0 ⋄ civ1 ;
                                                                # hide
@@ -252,10 +251,9 @@ depict("tutorial-evmin1-evmax1", new_figure(                   # hide
     imagetype="png", strict=true,                              # hide
 ) ; nothing                                                    # hide
 ```
-[![Conditional evolution, algorithmic time 1. Left: minimal. Right: maximal.](image/tutorial-evmin1-evmax1.png)](@id Figure-3.4) 
 
 ```@example CFTP
-civ2   = rand(rng,civ0)    ;
+civ2   = rand(rng,civ0);
 evmin2 = evmin1 ⋄ civ2 ;
 evmax2 = evmax1 ⋄ civ2 ;
                                                                # hide
@@ -271,10 +269,9 @@ depict("tutorial-evmin2-evmax2", new_figure(                   # hide
     imagetype="png", strict=true,                              # hide
 ) ; nothing                                                    # hide
 ```
-[![Conditional evolution, algorithmic time 2. Left: minimal. Right: maximal.](image/tutorial-evmin2-evmax2.png)](@id Figure-3.5)]
 
 ```@example CFTP
-civ3   = rand(rng,civ0)    ;
+civ3   = rand(rng,civ0);
 evmin3 = evmin2 ⋄ civ3 ;
 evmax3 = evmax2 ⋄ civ3 ;
                                                                # hide
@@ -290,6 +287,11 @@ depict("tutorial-evmin3-evmax3", new_figure(                   # hide
     imagetype="png", strict=true,                              # hide
 ) ; nothing                                                    # hide
 ```
+
+[![Conditional evolution, algorithmic time 1. Left: minimal. Right: maximal.](image/tutorial-evmin1-evmax1.png)](@id Figure-3.4) 
+
+[![Conditional evolution, algorithmic time 2. Left: minimal. Right: maximal.](image/tutorial-evmin2-evmax2.png)](@id Figure-3.5)
+
 [![Conditional evolution, algorithmic time 3. Left: minimal. Right: maximal.](image/tutorial-evmin3-evmax3.png)](@id Figure-3.6) 
 
 Observe that monotonicity is maintained: proving this is a significant

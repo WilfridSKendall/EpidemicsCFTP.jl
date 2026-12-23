@@ -1,6 +1,4 @@
-# Methods for computation
-
-## Helpful operators
+# Helpful operators
 Notation that is useful for concise expression of CFTP algorithms at the level of `CEvolution`
 or `Evolution` objects.
 ```@docs
@@ -11,7 +9,7 @@ or `Evolution` objects.
 ≅
 ```
 
-## A total ordering for incidents
+# A total ordering for incidents
 A total ordering is provided by 
 [`Base.isless`](@ref)`(::AbstractIncident,::AbstractIncident)`, 
 based principally on time `t` of occurrence of 
@@ -32,14 +30,14 @@ isless(::AbstractRemoval,   ::AbstractRemoval)
 isless(::AbstractInfection, ::AbstractInfection)
 ```
 
-## Altering incidents
+# Altering incidents
 Altering / converting various incidents.
 ```@docs
 alter
 EpidemicsCFTP.alter_sir_infection
 ```
 
-## Methods relating to epidemic dynamics
+# Methods relating to epidemic dynamics
 Various methods relating to updating a trajectory (some of these are private to `EpidemicsCFTP`!).
 The first set of methods concerns tproduction of an [`Evolution`](@ref) based on an initial [`SIR`](@ref) and 
 an [`Innovation`](@ref)
@@ -110,7 +108,7 @@ EpidemicsCFTP.remove
 EpidemicsCFTP.is_same_config
 EpidemicsCFTP.update
 ```
-## Methods for debugging
+# Methods for debugging
 | _Method_                                | _Summary_                                                 |
 |:----------------------------------------|:----------------------------------------------------------|
 | [`EpidemicsCFTP.is_correct_LFE`](@ref)  |Checks whether `LFE` is indeed a _laziest_feasible_evolution!_|
@@ -120,7 +118,7 @@ EpidemicsCFTP.is_correct_LFE
 EpidemicsCFTP.is_correct_NFZ
 ```
 
-## Random samplers
+# Random samplers
 These involve overloading `Base.rand`.
 ```@docs
 rand(::AbstractRNG, ::SamplerTrivial{InnovationStart_IS})

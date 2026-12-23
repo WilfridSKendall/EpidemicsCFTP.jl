@@ -13,8 +13,8 @@ SURPLUS/
 docs/build/
 src/ARCHIVE/
 test/runtests.jl
+TODO.md
 
-docs/src/CFTP.bib
 
 *.compiled
 *.kate-swp

@@ -1,5 +1,5 @@
-# Exceptions
-## Generic exception for `BadIncident`
+
+# Generic exception for `BadIncident`
 Here is the generic exception used 
 to flag bad incidents in the course of the
 perfect simulation code.
@@ -8,18 +8,18 @@ perfect simulation code.
 BadIncident
 ```
 
-### Particular cases of `BadIncident`
+## Particular cases of `BadIncident`
 Here are exceptions for some specific cases.
 ```@docs
 MissedCRemoval
 EmployedRemoval
 ```
 
-## Generic exception for `BadLFE`
+# Generic exception for `BadLFE`
 ```@docs
 BadLFE
 ```
-### Particular cases of `BadLFE`
+## Particular cases of `BadLFE`
 Here are exceptions for some specific cases.
 ```@docs
 EmptyLFE
@@ -27,17 +27,17 @@ NonMinimalLFE
 ```
 
 
-## Generic exception for `BadNFZ`
+# Generic exception for `BadNFZ`
 ```@docs
 BadNFZ
 ```
-### Particular case of `BadNFZ`
+## Particular case of `BadNFZ`
 Here is an exception for a specific case.
 ```@docs
 ExpungedInfectionGivesValidTrajectory
 ```
 
-## Methods for displaying exceptions
+# Methods for displaying exceptions
 ```@docs
 Base.show(::IO, ::BadIncident)
 Base.show(::IO, ::MissedCRemoval)

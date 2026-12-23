@@ -102,7 +102,9 @@ function keyword_table(x::String)
 # # Included files
 # # ==============
 # # Include types defined in this package.
-include("01-Types.jl")
+include("01a-Types-incidents.jl")
+
+include("01b-Types-evolutions.jl")
  
 # # Include general methods defined in this package.
 include("02-Methods.jl")

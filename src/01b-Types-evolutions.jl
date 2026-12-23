@@ -1,685 +1,11 @@
-# Types for various incidents
-# -------------------------------
-
-# Abstract occurrence
-# -------------------------------
-"""
-$(TYPEDEF)
-
-Represents an abstract incident or a state as occurring
-at a time specified by a `Real` number `t`.
-Concrete sub-types must possess a field `t<:Real` (used by function [`isless`](@ref).
-This, together with [`EpidemicsCFTP.Removal_order`](@ref)
-and `target` and `infectee` marks,
-produces a total ordering extending the partial ordering 
-(by time) of lists of `AbstractTimedOccurrence` entities).
-"""
-abstract type AbstractTimedOccurrence end
-
-# Abstract incident
-# -------------------------------
-"""
-$(TYPEDEF)
-
-Sub-type of [`AbstractTimedOccurrence`](@ref).
-
-Expects a field `kind` which is a `String`,
-used by function `show`
-to represent the particular kind of incident
-symbolically. Data for the `kind` field are held in the
-internal dictionary [`TextualRepresentation`](@ref).
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `AbstractIncident` as `AI`.
-"""
-abstract type AbstractIncident <: AbstractTimedOccurrence end
-
-# AbstractIncidents representing removals
-# -------------------------------
-"""
-$(TYPEDEF)
-
-This represents an abstract removal using a sub-type of [`AbstractIncident`](@ref).  
-It inherits requirement for a field `t<:Real` from `AbstractTimedOccurrence`).  
-It also expects field `target<:Int`.
-
-If the potential removal is to become realized 
-then `target` must index a time line which is infectious just before time `t`.
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `AbstractRemoval` as `AIR`.
-"""
-abstract type AbstractRemoval <: AbstractIncident end
-
-"""
-$(TYPEDEF)
-
-This represents an _operative_ abstract removal using a sub-type of [`AbstractRemoval`](@ref).
-It inherits the field `t<:Real` from `AbstractTimedOccurrence`. 
-It also expects a field `target<:Int`.
-
-The `target` field labels the timeline being considered as host for the removal incident:
-it must be a positive integer.  
-
-The `OperativeRemoval` is realized if the specified timeline is infectious just before time `t`.
-If the potential removal is to become realized 
-then `target` must index a time line which is infectious just before the removal.
-"""
-abstract type OperativeRemoval <: AbstractRemoval end
-
-"""
-$(TYPEDEF)
-
-This represents a _nonoperative_ abstract removal using a sub-type of [`AbstractRemoval`](@ref).
-It inherits a field `t<:Real` from `AbstractTimedOccurrence`. 
-It also expects a field `target<:Int`.
-
-The `target` field labels the timeline being considered as host for the removal incident:
-it must be a positive integer.  
-
-Such an incident will never be realized.
-"""
-abstract type NonOperativeRemoval <: AbstractRemoval end
-
-# AbstractIncidents representing infections
-# -------------------------------
-"""
-$(TYPEDEF)
-
-This represents an abstract infection using a sub-type of [`AbstractIncident`](@ref),
-inheriting a field `t<:Real` from `AbstractTimedOccurrence`).  
-It also expects fields `target<:Int` and `infectee<:Int`,
-such that `target < infectee`.
-
-Under conditioning on removals,
-we distinguish between `AbstractInfection` instances which _may_ be
-activated (`OperativeInfection`) and those which should not _ever_ be
-activated (`NonoOperativeInfection`), because their targets are
-on "removed" portions of time lines or because they would if activated
-lead to removal of inactivated `Removal` incidents.
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `AbstractInfection` as `AIF`.
-"""
-abstract type AbstractInfection <: AbstractIncident end
-
-"""
-$(TYPEDEF)
-
-This represents an _operative_ abstract infection using a sub-type of [`AbstractInfection`](@ref).
-It inherits a field `t<:Real` from [`AbstractTimedOccurrence`](@ref). 
-It also expects fields `target<:Int` and `infectee<:Int`,
-such that `target < infectee`.
-
-If the potential infection is to become realized 
-then `target` must index a time line which is infectious, 
-and `infectee` must index the susceptible time line of smallest
-index, both measured just before time `t`.
-
-In particular, if there is no timeline which is susceptible
-just before time `t` then the infection cannot be realized
-whatever the value of `target`.
-"""
-abstract type OperativeInfection <: AbstractInfection end
-
-"""
-$(TYPEDEF)
-
-This represents a _non-operative_ abstract infection using a sub-type of [`AbstractInfection`](@ref).
-It inherits a field `t<:Real` from [`AbstractTimedOccurrence`](@ref).  
-It also expects fields `target<:Int` and `infectee<:Int`,
-such that `target < infectee`.
-
-Such an incident will never be realized.
-"""
-abstract type NonOperativeInfection <: AbstractInfection end
-
-
-# Actual removals
-# -------------------------------
-"""
-$(TYPEDEF)
-$(TYPEDFIELDS)
-
-Implements a potential removal using a sub-type of [`OperativeRemoval`](@ref).  
-The `target` field labels the timeline being considered as host for the removal incident: it must be a positive integer.  
-The `Removal` is realized if the specified timeline is infectious just before time `t`.
-
-If activated in course of evolution of a conditioned epidemic then an error will be raised.
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `Removal` as `R`.
-
-### Example
-```jldoctest; setup = :(using EpidemicsCFTP)
-julia> Removal(0.1, 4)
-ℛ₀.₁₀⁴
-```
-"""
-struct Removal <: OperativeRemoval
-    "String representation using `ℛ`"
-    kind::String     
-    "Time of occurrence of R"
-    t::Float64
-    "Timeline whose infection yields activation"
-    target::Int
-
-    function Removal(t::Real, target::Int)
-        noun = "Removal($t, $target)"
-        return (target ≤ 0 ? 
-                throw(DomainError(noun, "non-positive mark")) :
-                new(TextualRepresentation[Removal], float(t), target))
-    end
-
-    function Removal(z::AbstractRemoval)
-        return Removal(z.t, z.target)
-    end
-end
-
-"""
-$(TYPEDEF)
-$(TYPEDFIELDS)
-
-Represent a conditioned removal using a sub-type of [`OperativeRemoval`](@ref), similar to `Removal`.
-The `target` field should always index a time line which is currently infectious 
-(a partly deterministic constraint, since the epidemic is conditional on observation of the times of all removals).
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `CRemoval` as `C`.
-
-### Example
-```jldoctest
-julia> CRemoval(0.1, 4)
-𝒞₀.₁₀⁴
-```
-"""
-struct CRemoval <: OperativeRemoval
-    "String representation using `𝒞`"
-    kind::String     
-    "Time of occurrence of C"
-    t::Float64
-    "Timeline whose infection yields activation"
-    target::Int
-
-    function CRemoval(t::Real, target::Int) 
-        noun = "CRemoval($t, $target)"
-        return (target ≤ 0 ? 
-                throw(DomainError(noun, "non-positive mark")) :
-                new(TextualRepresentation[CRemoval], float(t), target))
-    end
-
-@doc """
-Converts an [`AbstractRemoval`](@ref) to a `CRemoval`. 
-
-### Example
-```jldoctest
-julia> CRemoval(R(0.1, 4))
-𝒞₀.₁₀⁴
-```
-"""
-function CRemoval(z::AbstractRemoval)::CRemoval
-    return CRemoval(z.t, z.target)
-end
-end
-
-
-"""
-$(TYPEDEF)
-$(TYPEDFIELDS)
-
-Implements a removal which can never be activated using a sub-type of [`AbstractRemoval`](@ref).  
-The `target` field labels the timeline being considered as host for the removal incident: it must be a positive integer.  
-
-A `KilledRemoval` should be created (by conversion) only in:
-
-* [`EpidemicsCFTP.kill_irrelevant_removals`](@ref) 
-* one of the constructors of [`CEvolution`](@ref CEvolution(ev::AbstractEvolution, iv::AbstractInnovation));
-* and [`EpidemicsCFTP.inactive_removals`](@ref) 
-and it should be the case that `KilledRemoval`s are precisely those
-`AbstractRemoval`s which have `target` in the removal zone.
-
-!!! warning
-    The above list of functions (creating `KilledRemoval`) should be **reduced**!
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `KilledRemoval` as `KR`.
-
-### Example
-```jldoctest
-julia> KilledRemoval(0.1, 4)
-𝒦₀.₁₀⁴
-```
-"""
-struct KilledRemoval <: NonOperativeRemoval
-    "String representation using `𝒦`"
-    kind::String     
-    "Time of occurrence of KR"
-    t::Float64
-    "Timeline whose infection yields activation"
-    target::Int
-
-function KilledRemoval(t::Real, target::Int)
-    noun = "KilledRemoval($t, $target)"
-    return (target ≤ 0 ? 
-            throw(DomainError(noun, "non-positive mark")) :
-            new(TextualRepresentation[KilledRemoval], float(t), target))
-end
-
-@doc """
-Converts an [`AbstractRemoval`](@ref) to a `KilledRemoval`. **In the future**
-this should happen _only_ at the
-stage of creating an [`Innovation`](@ref) containing [`CRemoval`](@ref)s, in which case the `CRemoval`s
-determine the `finis` times of all actual infectious periods, so that we can ascertain
-precisely which `AbstractRemoval`s should be converted to `KilledRemoval`s.
-
-### Example
-```jldoctest
-julia> KilledRemoval(R(0.1, 4))
-𝒦₀.₁₀⁴
-```
-"""
-function KilledRemoval(z::AbstractRemoval)::KilledRemoval
-    return KilledRemoval(z.t, z.target)
-end
-end
-
-"""
-$(TYPEDEF)
-$(TYPEDFIELDS)
-
-This is a marker normally placed at the end of an epidemic to signal completion of infected time lines.
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `RemovalMarker` as `RM`.
-### Example
-```jldoctest
-julia> RemovalMarker(0.1, 4)
-ℳ⁺₀.₁₀⁴
-```
-"""
-struct RemovalMarker <: NonOperativeRemoval
-    "String representation using `ℳ`"
-    kind      ::String
-    "Time of occurrence of RM"
-    t         ::Float64
-    "Time of occurrence of RM"
-    target    ::Int
-    
-    function RemovalMarker(t::Real, target::Int)
-        noun = "RemovalMarker($t, $target)"
-        return (target ≤ 0 ? 
-                throw(DomainError(noun, "non-positive mark")) :
-                new(TextualRepresentation[RemovalMarker], float(t), target))
-    end
-
-@doc """
-Converts an [`AbstractRemoval`](@ref) to a `RemovalMarker`.
-
-### Example
-```jldoctest
-julia> RemovalMarker(R(0.1, 4))
-ℳ⁺₀.₁₀⁴
-```
-"""
-function RemovalMarker(z::AbstractRemoval)::RemovalMarker
-    return RemovalMarker(z.t, z.target)
-end
-end
-
-
-# Actual infections
-# -------------------------------
-"""
-$(TYPEDEF)
-$(TYPEDFIELDS)
-    
-Represent a potential infection using a sub-type of [`OperativeInfection`](@ref),
-using mark time `t` and another mark `target` and a further mark `infectee`.
-Marks `target` and `infectee` must be positive integers with `target < infectee`.
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `Infection` as `I`.
-
-### Example
-```jldoctest
-julia> Infection(0.2, 1, 2)
-ℐ₀.₂₀¹ᑉ²
-```
-"""
-struct Infection <: OperativeInfection
-    "String representation using `ℐ`"
-    kind::String
-    "Time of occurrence of I"
-    t::Float64
-    "Timeline needing to be lowest susceptible"
-    target::Int
-    "Timeline whose infection yields activation"
-    infectee::Int
-
-    function Infection(t::Real, target::Int, infectee::Int)
-        noun = "Infection($t, $target, $infectee)"
-        if infectee ≤ target
-            throw(DomainError(noun, "disordered marks"))
-        elseif target ≤ 0
-            throw(DomainError(noun, "non-positive mark(s)"))
-        else
-            return new(TextualRepresentation[Infection], float(t), target, infectee)
-        end
-    end
-
-@doc """
-Converts an [`AbstractInfection`](@ref) to an `Infection`.
-
-### Example
-```jldoctest
-julia> Infection(I(0.2, 1, 2))
-ℐ₀.₂₀¹ᑉ²
-```
-"""
-function Infection(z::AbstractInfection)::Infection
-    Infection(z.t, z.target, z.infectee)
-end
-end
-
-"""
-$(TYPEDEF)
-$(TYPEDFIELDS)
-
-Represent a perpetuated infection using a sub-type of [`OperativeInfection`](@ref)
-which is identical to `Infection` but with a different name.
-Intended to identify an `Infection` from a previous iteration of the CFTP
-algorithm which has had to be carried over to avoid failure to activate
-a `CRemoval`.
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `PInfection` as `P`.
-
-### Example
-```jldoctest
-julia> PInfection(0.2, 1, 2)
-𝒫₀.₂₀¹ᑉ²
-```
-"""
-struct PInfection <: OperativeInfection
-    "String representation"
-    kind::String
-    "Time of occurrence of P"
-    t::Float64
-    "Timeline needing to be lowest susceptible"
-    target::Int
-    "Timeline whose infection yields activation"
-    infectee::Int
-    
-    function PInfection(t::Real, target::Int, infectee::Int)
-        noun = "PInfection($t, $target, $infectee)"
-        if infectee ≤ target
-            throw(DomainError(noun, "disordered marks"))
-        elseif target ≤ 0
-            throw(DomainError(noun, "non-positive mark"))
-        else
-            return new(TextualRepresentation[PInfection], float(t), target, infectee)
-        end
-    end
-
-@doc """
-Converts an [`AbstractInfection`](@ref) to a `PInfection`.
-We often refer to this as "perpetuation".
-
-### Example
-```jldoctest
-julia> PInfection(I(0.2, 1, 2))
-𝒫₀.₂₀¹ᑉ²
-```
-"""    
-function PInfection(z::AbstractInfection)::PInfection
-    return PInfection(z.t, z.target, z.infectee)
-end
-end
-
-"""
-$(TYPEDEF)
-$(TYPEDFIELDS)
-
-Represent an infection using a sub-type of [`OperativeInfection`](@ref)
-which is structurally identical to `Infection` but with a different name.
-Used to identify an [`AbstractInfection`](@ref)
-for which the `target` time line is infected and
-at which the `infectee` time line is in the no fly zone (`NFT`), moreover
-such that the time line immediately below
-is not yet in the `NFT` and is not yet infected. 
-The `NFT` for the time line immediately below 
-is accordingly increased to `z.t` and
-the infection is converted into a 
-`NoFlyInfection` to signal this change.
-
-Were such an incident actually activated then it would in due course lead
-to an error being raised when some
-[`Removal`](@ref) 
-(as opposed to a [`CRemoval`](@ref)) is activated.
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `NoFlyInfection` as `NF`.
-
-### Example
-```jldoctest
-julia> NoFlyInfection(0.2, 1, 2)
-𝒩₀.₂₀¹ᑉ²
-```
-"""
-struct NoFlyInfection <: OperativeInfection
-    "String representation"
-    kind::String
-    "Time of occurrence of NF"
-    t::Float64
-    "Timeline needing to be lowest susceptible"
-    target::Int
-    "Timeline whose infection yields activation"
-    infectee::Int
-    
-    function NoFlyInfection(t::Real, target::Int, infectee::Int) 
-        noun = "NoFlyInfection($t, $target, $infectee)"
-        if infectee ≤ target
-            throw(DomainError(noun, "disordered marks"))
-        elseif target ≤ 0
-            throw(DomainError(noun, "non-positive mark"))
-        else
-            return new(TextualRepresentation[NoFlyInfection], float(t), target, infectee)
-        end
-    end
-    
-@doc """
-Converts an [`AbstractInfection`](@ref) to a `NoFlyInfection`.
-### Example
-```jldoctest
-julia> NoFlyInfection(I(0.2, 1, 2))
-𝒩₀.₂₀¹ᑉ²
-```
-"""
-function NoFlyInfection(z::AbstractInfection)::NoFlyInfection
-    return NoFlyInfection(z.t, z.target, z.infectee)
-end
-end
-
-"""
-$(TYPEDEF)
-$(TYPEDFIELDS)
-
-Represents an infection using a sub-type of [`NonOperativeInfection`](@ref)
-which is otherwise identical to `Infection` but with a different name.
-Intended to identify an `Infection` which 
-will never be activated because
-its `target` time line is not infected.
-
-A `KilledInfection` should be created (by conversion) only in the functions
-
-* [`EpidemicsCFTP.laziest_feasible_evolution`](@ref),
-* [`EpidemicsCFTP.kill_irrelevant_infections`](@ref),
-* one of the constructors of [`CEvolution`](@ref CEvolution(ev::AbstractEvolution, iv::AbstractInnovation));
-* and [`EpidemicsCFTP.compute_nofly`](@ref)  
-(This list of functions should be reduced!).
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `KilledInfection` as `KI`.
-
-### Example
-```jldoctest
-julia> KilledInfection(0.2, 1, 2)
-𝒦₀.₂₀¹ᑉ²
-```
-"""
-struct KilledInfection <: NonOperativeInfection
-    "String representation"
-    kind::String
-    "Time of occurrence of KI"
-    t::Float64
-    "Timeline needing to be lowest susceptible"
-    target::Int
-    "Timeline whose infection yields activation"
-    infectee::Int
-    
-    function KilledInfection(t::Real, target::Int, infectee::Int)
-        noun = "KilledInfection($t, $target, $infectee)"
-        if infectee ≤ target
-            throw(DomainError(noun, "disordered marks"))
-        elseif target ≤ 0
-            throw(DomainError(noun, "non-positive mark"))
-        else
-            return new(TextualRepresentation[KilledInfection], float(t), target, infectee)
-        end
-    end
-    
-@doc """
-Converts an [`AbstractInfection`](@ref) to a `KilledInfection`.
-### Example
-```jldoctest
-julia> KilledInfection(I(0.2, 1, 2))
-𝒦₀.₂₀¹ᑉ²
-```
-"""
-function KilledInfection(z::AbstractInfection)::KilledInfection
-    return KilledInfection(z.t, z.target, z.infectee)
-end
-end
-
-
-
-"""
-$(TYPEDEF)
-$(TYPEDFIELDS)
-
-Represent an infection using a sub-type of [`NonOperativeInfection`](@ref)
-which is otherwise identical to `Infection` but with a different name.
-Intended to identify an [`AbstractInfection`](@ref)
-for which the `target` time line is infected and
-at which the `infectee` time line is in the no fly zone (`NFT`), moreover
-such that the time line immediately below is infected (and hence cannot be in
-the `NFT`).  
-
-Were such an incident to be present then it would immediately be activated, would then
-infect the `NFT` and would thus lead to raising
-of
-an error being raised when a [`Removal`](@ref) 
-(as opposed to a [`CRemoval`](@ref)) is activated.
-It is therefore converted into 
-an [`ExpungedInfection`](@ref),
-which (being a [`NonOperativeInfection`](@ref))
-will never be activated.
-
-Ensure that it is the case that `ExpungedInfection`s arise **only** in this way!
-This occurs in:
-
-* the function [`compute_nofly`](@ref).
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `ExpungedInfection` as `XI`.
-
-### Example
-```jldoctest
-julia> ExpungedInfection(0.2, 1, 2)
-𝒳₀.₂₀¹ᑉ²
-```
-"""
-struct ExpungedInfection <: NonOperativeInfection
-    "String representation"
-    kind::String
-    "Time of occurrence of XI"
-    t::Float64
-    "Timeline needing to be lowest susceptible"
-    target::Int
-    "Timeline whose infection yields activation"
-    infectee::Int
-    
-    function ExpungedInfection(t::Real, target::Int, infectee::Int)
-        noun = "ExpungedInfection($t, $target, $infectee)"
-        if infectee ≤ target
-            throw(DomainError(noun, "disordered marks"))
-        elseif target ≤ 0
-            throw(DomainError(noun, "non-positive mark"))
-        else
-            return new(TextualRepresentation[ExpungedInfection], float(t), target, infectee)
-        end
-    end
-
-@doc """
-Converts an [`AbstractInfection`](@ref) to a `ExpungedInfection`.
-### Example
-```jldoctest
-julia> ExpungedInfection(I(0.2, 1, 2))
-𝒳₀.₂₀¹ᑉ²
-```
-"""
-function ExpungedInfection(z::AbstractInfection)::ExpungedInfection
-    return ExpungedInfection(z.t, z.target, z.infectee)
-end
-end
-
-"""
-$(TYPEDEF)
-$(TYPEDFIELDS)
-
-This is a marker normally placed at the start of an epidemic to signal initial infected time lines.
-Differs from (for example) `Infection` in that the `target` mark can be zero.
-
-The submodule [`abbreviations`](@ref EpidemicsCFTP.abbreviations) abbreviates `InfectionMarker` as `IM`.
-### Example
-```jldoctest
-julia> InfectionMarker(0.2, 1, 2)
-ℳᑉ₀.₂₀¹ᑉ²
-```
-"""
-struct InfectionMarker <: NonOperativeInfection
-    "String representation using `ℳ`"
-    kind      ::String
-    "Time of occurrence of IM"
-    t         ::Float64
-    "Timeline needing to be lowest susceptible"
-    target    ::Int
-    "Timeline whose infection would yield activation (not applicable here)"
-    infectee  ::Int
-    
-    function InfectionMarker(t::Real, target::Int, infectee::Int) 
-        noun = "InfectionMarker($t, $target, $infectee)"
-        if infectee ≤ target
-            throw(DomainError(noun, "disordered marks"))
-        elseif target < 0
-            throw(DomainError(noun, "negative mark"))
-        else
-            return new(TextualRepresentation[InfectionMarker], float(t), target, infectee)
-        end
-    end
-    
-@doc """
-Converts an [`AbstractInfection`](@ref) to an `InfectionMarker`.
-### Example
-```jldoctest
-julia> InfectionMarker(I(0.2, 1, 2))
-ℳᑉ₀.₂₀¹ᑉ²
-```
-"""
-function InfectionMarker(z::AbstractInfection)::InfectionMarker
-    return InfectionMarker(z.t, z.target, z.infectee)
-end
-end
-
-
-# Structures for `S-I-R` epidemics
-# -------------------------------
+# Structures for evolutions
+# -------------------------
 
 # ### An `SIR` state for an $\SIR$ epidemic
 """
-$(TYPEDEF)
+Represents a state `sir` of a `S-I-R` epidemic.
+### Fields
 $(TYPEDFIELDS)
-
-This represents a state `sir` of a `S-I-R` epidemic.
-
 ### Example
 ```jldoctest; setup = :(using EpidemicsCFTP)
 julia> sir = SIR(0.1, 1, 2, 3)
@@ -698,7 +24,7 @@ struct SIR <: AbstractTimedOccurrence
     i::Int
     "Number of removed"
     r::Int
-    "Total population number (computed as `n=s+i+r`)"
+    "Total population number (**computed** as `n=s+i+r`)"
     n::Int
 
     function SIR(t::Real, s::Int, i::Int, r::Int, n::Int)
@@ -736,17 +62,13 @@ end
 
 # ### Abstract environment for an $\SIR$ epidemic
 """
-$(TYPEDEF)
-
 Represents variants of an entire innovation or environment structure
-for a single step of algorithmic time.
+# for a single step of algorithmic time.
 """
 abstract type AbstractEnvironment end
 
 # ### Innovations
 """
-$(TYPEDEF)
-
 Represents variants of an entire innovation
 for a single step of algorithmic time.
 It is a generic sub-type of [`AbstractEnvironment`](@ref)
@@ -754,9 +76,7 @@ It is a generic sub-type of [`AbstractEnvironment`](@ref)
 abstract type AbstractInnovation <: AbstractEnvironment end
 
 """
-($TYPEDFIELDS)
-
-This represents an entire unconditioned innovation corresponding to a single step of _algorithmic_ time,
+Represents an entire unconditioned innovation corresponding to a single step of _algorithmic_ time,
 stored as a sequence of three **time-ordered** lists 
 (realized and unrealized infections, unrealized removals, conditional removals).
 
@@ -769,6 +89,8 @@ Note that `size`, `α`, and `β` are initialized at unrealistic negative values
 while `t0` and `duration` are initialized at unrealistic infinite values.
 If they are used (for example for random generation) then there is a need to test that they
 have been assigned realistic values.
+### Fields
+($TYPEDFIELDS)
 """
 struct Innovation <: AbstractInnovation
     "Number of target population."
@@ -847,7 +169,6 @@ function Innovation(population::Int, infections::Vector{<:AbstractInfection},
 end
 
 @doc """
-$(TYPEDEF)
     
 Variant which omits `cremovals` list, which will be assumed to be empty.
 
@@ -903,19 +224,14 @@ end
     
 # ### Abstract evolution for an $\SIR$ epidemic
 """
-
-
-This represents variants of evolution of an `S-I-R` epidemic.
-It is a generic sub-type of [`AbstractEnvironment`](@ref)
+Represents variants of evolution of an `S-I-R` epidemic.
+It is a generic sub-type of [`AbstractEnvironment`](@ref).
 """
 abstract type AbstractEvolution <: AbstractEnvironment end
 
 # ### (Unconditioned) evolution for an $\SIR$ epidemic
 """
-
-$(TYPEDFIELDS)
-
-This represents an _unconditional_ evolution of an SIR epidemic 
+Represents an _unconditional_ evolution of an SIR epidemic 
 based on a given [`AbstractInnovation`](@ref) 
 for innovations,
 and starting from a given [`SIR`](@ref) for initial state.
@@ -947,7 +263,8 @@ The fundamental constructor of `Evolution` uses `deepcopy` for the fields `infec
 See [`Evolution(::SIR,::AbstractInnovation)`](@ref Evolution(::SIR, ::AbstractInnovation)) 
 and [`Evolution(::SIR,::Vector{AbstractIncident})`](@ref Evolution(::SIR, ::Vector{AbstractIncident})) 
 below for examples of construction.
-
+### Fields
+$(TYPEDFIELDS)
 ### Example
 We illustrate here the behaviour of the `start` and `finis` fields
 ```jldoctest evolution_doctest
@@ -1077,9 +394,6 @@ end
                         
 # # ### (Conditioned) evolution for an $\SIR$ epidemic
 """
-
-$(TYPEDFIELDS)
-
 This implements _conditional_ evolution of an SIR epidemic 
 based on a given [`Innovation`](@ref) 
 for innovations,
@@ -1123,6 +437,8 @@ There are three different derived constructors discussed below:
 * using an [`Innovation`](@ref), 
 * using a `chronology` of incidents,
 
+### Fields
+$(TYPEDFIELDS)
 ### Example
 We begin with illustration of a chronology (we will repeat this construction below!).
 ```jldoctest CEvolution_setup
@@ -1257,7 +573,7 @@ function CEvolution(ev::AbstractEvolution, iv::AbstractInnovation;
     
     size = (ev isa CEvolution ? ev.size : 0)
     
-    # Extract only those `Removal`s that avoid activation: classify as
+    # Extract only those `Removal`s that avoid activation: use `inactive_removals` to classify as
     # `KilledRemoval`s if in removed zone.
     removals = inactive_removals(ev, iv)
     
@@ -1390,8 +706,6 @@ end
 
 # ### Innovation starts
 """
-
-
 This abstract type holds information which can be generated by `rand`, and
 then in turn can be combined with a `CEvolution` using `⋄` to generate
 a proposal of a new `initial` state whose acceptance depends on whether
@@ -1400,15 +714,14 @@ the `CEvolution` meets required conditions when started with the proposal.
 abstract type AbstractInnovationStart end
 
 """
-
-$(TYPEDFIELDS)
-    
 The `InnovationStart_IS` information is a proposal of a positive integer to be used for the infection field
 for the `SIR` for the new initial state, accompanied by a specific `Categorical` distribution
 to be used as prior to evaluate the proposal. Combined with a test
 that the result leads to a valid `CEvolution`,
 this carries out the equivalent of an independence sampler move (the acronym `_IS`
 refers to "Independence Sampler").
+### Fields
+$(TYPEDFIELDS)
 ### Example
 ```jldoctest
 prior = Categorical(Real[0.8, 0.2])
@@ -1554,9 +867,8 @@ end
 end
 
 """
-Internal dictionary holding strings to supply textual 
-representations _via_ the `kind` field of various 
-concrete incidents.
+Internal dictionary holding single-character abbreviations 
+for the `kind` field of concrete incidents.
 """
 TextualRepresentation = Dict(
     Removal           => "ℛ",

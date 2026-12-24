@@ -10,8 +10,8 @@ or `Evolution` objects.
 ```
 
 # A total ordering for incidents
-A total ordering is provided by 
-[`Base.isless`](@ref)`(::AbstractIncident,::AbstractIncident)`, 
+[`Base.isless`](@ref)`(::AbstractIncident,::AbstractIncident)`
+provides a total ordering, 
 based principally on time `t` of occurrence of 
 the two arguments, which should be 
 instances of

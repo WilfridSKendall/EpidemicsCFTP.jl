@@ -47,8 +47,14 @@ Innovation(::Int, ::Vector{<:AbstractInfection}, ::Vector{<:AbstractRemoval})
 Innovation(::Int, ::Vector{AbstractIncident})
 ```
 
+!!! note
+    `size`, `α`, and `β` are initialized at unrealistic negative values
+    while `t0` and `duration` are initialized at unrealistic infinite values.
+    If they are used (for example for random generation)
+    then there is a need to test that they have been assigned realistic values.
+
 !!! warning
-    Should `duration`, `α` and `β` (here and elsewhere) always be positive?
+    Consider testing whether `duration`, `α` and `β` (here and elsewhere) are positive!
 
 # Two kinds of `AbstractEvolution`
 [`AbstractEvolution`](@ref) has two subtypes:
@@ -60,7 +66,7 @@ in the way it treats [`AbstractRemoval`](@ref)s.
 when keyword `conditioned` is `true`.)
 
 !!! warning
-    Should `duration` (here and elsewhere) always be positive?
+    Consider testing whether `duration` (here and elsewhere) is positive!
 
 Instances should always possess fields as given in the table.
 
@@ -82,25 +88,29 @@ Instances should always possess fields as given in the table.
 | `size`        | `Int`                        | **keyword**  | `                 | ignored if `0`    |
 | `t0`          | `Real`                       | **keyword**  | `                 | computed if `-∞`  |
 | `duration`    | `Real`                       | **keyword**  | `                 | computed if `∞`   |
-
-**NOTE:** these field names correspond to the terminology of [ConnorKendall-2026](@citet) with one exception.
-In this `julia` implementation, `history` represents only the 
-(chronologically ordered) list of activated incidents: 
-however in [Connor and Kendall](@cite ConnorKendall-2026)
-the activated incident list
-invariably occurs in combination with the initial process state, 
-making it expositionally convenient there
-to speak of the history as a _tuple_ formed by (a) the initial process state
-and (b) the list of activated incidents.
-
+!!! note
+    these field names correspond to the terminology of [ConnorKendall-2026](@citet) with one exception.
+    In this `julia` implementation, `history` represents only the 
+    (chronologically ordered) list of activated incidents: 
+    however in [Connor and Kendall](@cite ConnorKendall-2026)
+    the activated incident list
+    invariably occurs in combination with the initial process state, 
+    making it expositionally convenient there
+    the history as a _tuple_ formed by (a) the initial process state
+    and (b) the list of activated incidents.
 
 # Unconditioned `Evolution`
-
-Evolution
 ```@docs
+Evolution
 Evolution(::SIR, ::Innovation)
 Evolution(::SIR, ::Vector{AbstractIncident})
 ```
+
+!!! note
+    The fundamental constructor of `Evolution` uses `deepcopy` 
+    for the fields `infections`, `removals`, and `cremovals` 
+    to avoid embarrassing bugs if the source lists are later modified!
+
 
 # Conditioned `CEvolution`
 ```@docs

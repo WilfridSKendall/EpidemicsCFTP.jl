@@ -3,10 +3,10 @@
 
 # ### An `SIR` state for an $\SIR$ epidemic
 """
-$(TYPEDEF)
-$(TYPEDFIELDS)
+Represents a state `sir` of a `S-I-R` epidemic.
 
-This represents a state `sir` of a `S-I-R` epidemic.
+### Fields
+$(TYPEDFIELDS)
 
 ### Example
 ```jldoctest; setup = :(using EpidemicsCFTP)
@@ -73,26 +73,18 @@ abstract type AbstractEnvironment end
 """
 Represents variants of an entire innovation
 for a single step of algorithmic time.
-It is a generic sub-type of [`AbstractEnvironment`](@ref)
 """
 abstract type AbstractInnovation <: AbstractEnvironment end
 
 """
-($TYPEDFIELDS)
-
-This represents an entire unconditioned innovation corresponding to a single step of _algorithmic_ time,
+Represents an entire unconditioned innovation corresponding to a single step of _algorithmic_ time,
 stored as a sequence of three **time-ordered** lists 
 (realized and unrealized infections, unrealized removals, conditional removals).
 
-Note that there is a first argument `population` (an `Int`),
-incident lists of `AbstractInfection`, `AbstractRemoval`, and `CRemoval`,
-a computed field `chronology` holding a
-time-ordered list of the union of the incident lists,
-and five keyword parameters `t0`, `duration`, `size`, `α`, and `β`.
-Note that `size`, `α`, and `β` are initialized at unrealistic negative values
-while `t0` and `duration` are initialized at unrealistic infinite values.
-If they are used (for example for random generation) then there is a need to test that they
-have been assigned realistic values.
+### Fields
+Here are the data for this structure (some of which are computed):
+($TYPEDFIELDS)
+
 """
 struct Innovation <: AbstractInnovation
     "Number of target population."
@@ -115,20 +107,12 @@ struct Innovation <: AbstractInnovation
     α          ::Real
     "Pairwise specific infectivity."
     β          ::Real
-
-
-# For some reason the following breaks compilation when inserted in next docstring!
-# ### Keyword arguments
-# $(keyword_table("t0::Real=-Inf, duration::Real=Inf, size::Int=0, α::Real=0.0, β::Real=0.0"))
-#
-# """
-    
-    
+   
 @doc """
-This is the usual basic creation of an `Innovation`, specifying
+The usual basic creation of an `Innovation`, specifying
 all of `infections`, `removals`, and `cremovals`.
 
-Keywords are
+Keywords are initialized at
 `t0::Real=-Inf`, `duration::Real=Inf`, `size::Int=0`, `α::Real=0.0`, `β::Real=0.0`
 
 ### Example
@@ -171,9 +155,7 @@ function Innovation(population::Int, infections::Vector{<:AbstractInfection},
 end
 
 @doc """
-$(TYPEDEF)
-    
-Variant which omits `cremovals` list, which will be assumed to be empty.
+Variant omitting `cremovals` list (ssumed to be empty).
 
 ### Example
 ```jldoctest innovation; setup = :(using EpidemicsCFTP, EpidemicsCFTP.abbreviations)
@@ -197,7 +179,6 @@ function Innovation(population::Int,
 end
 
 @doc """
-    
 Variant of `Innovation` based on a time-ordered `chronology` of `AbstractIncident`s.
 
 ### Example
@@ -227,45 +208,42 @@ end
     
 # ### Abstract evolution for an $\SIR$ epidemic
 """
-This represents variants of evolution of an `S-I-R` epidemic.
-It is a generic sub-type of [`AbstractEnvironment`](@ref)
+Represents variants of evolution of an `S-I-R` epidemic.
 """
 abstract type AbstractEvolution <: AbstractEnvironment end
 
 # ### (Unconditioned) evolution for an $\SIR$ epidemic
+
 """
-This represents an _unconditional_ evolution of an SIR epidemic 
+Represents an _unconditional_ evolution of an S-I-R epidemic 
 based on a given [`AbstractInnovation`](@ref) 
 for innovations,
 and starting from a given [`SIR`](@ref) for initial state.
 
-It represents an entire simulation corresponding to a single step of _algorithmic_ time,
+See [`Evolution(::SIR,::AbstractInnovation)`](@ref Evolution(::SIR, ::AbstractInnovation)) 
+and [`Evolution(::SIR,::Vector{AbstractIncident})`](@ref Evolution(::SIR, ::Vector{AbstractIncident})) 
+below for examples of construction.
+
+### Fields
+This structure represents an entire simulation corresponding to a single step of _algorithmic_ time,
 stored as a sequence of three **time-ordered** lists 
 (realized and unrealized infections, unrealized removals, conditional removals),
 initial state `initial`,
 and also **computed** fields `chronology`, `trajectory` and `history`.
 
 Note that [`evolution`](@ref) (with the `conditioned` flag at default of `false`)
-is used in the course of the constructions to compute the `trajectory` and `history` fields,
+is used by the following constructors to compute the `trajectory` and `history` fields,
 while [`create_start`](@ref) and [`create_finis`](@ref) are used in the course of the constructions 
 to compute lists of start and finish incidents
 for infectious intervals.
 
-The field `size` currently plays no role.
+The field `size` plays no role in an _unconditioned_ evolution.
 
 The field `t0` (initial time) is either assigned as a keyword parameter or computed using 
-`initial`.
+`initial.t`.
 
 The field `duration` (length of time period of evolution) is either assigned as a keyword parameter or computed using 
 `initial` and `chronology`.
-
-
-The fundamental constructor of `Evolution` uses `deepcopy` for the fields `infections`, 
-`removals`, and `cremovals` to avoid embarrassing bugs if the source lists are later modified!
-
-See [`Evolution(::SIR,::AbstractInnovation)`](@ref Evolution(::SIR, ::AbstractInnovation)) 
-and [`Evolution(::SIR,::Vector{AbstractIncident})`](@ref Evolution(::SIR, ::Vector{AbstractIncident})) 
-below for examples of construction.
 
 ### Fields
 $(TYPEDFIELDS)
@@ -399,10 +377,7 @@ end
                         
 # # ### (Conditioned) evolution for an $\SIR$ epidemic
 """
-
-$(TYPEDFIELDS)
-
-This implements _conditional_ evolution of an SIR epidemic 
+Implements _conditional_ evolution of an S-I-R epidemic 
 based on a given [`Innovation`](@ref) 
 for innovations,
 and starting from a given [`SIR`](@ref) for initial state.
@@ -421,7 +396,10 @@ and [`create_finis`](@ref)
 to compute start and finish incidents
 for infectious intervals.
 
-It possesses extra fields `LFE`, `NFZ1`,  `NFZ2`, and `NFZ` which are respectively
+### Fields
+$(TYPEDFIELDS)
+
+The extra fields `LFE`, `NFZ1`,  `NFZ2`, and `NFZ` are respectively
 the incidents involved in the laziest feasible evolution, the maxima _per_ time line
 of times of `Removal`s occurring _before_ the epidemic trajectory as measured
 by `start`, the monotonically increasing envelope of `NFZ1`, and the region which must
@@ -436,6 +414,7 @@ The field `t0` (initial time) is either assigned as a keyword parameter or compu
 The field `duration` (length of time period of evolution) is either assigned as a keyword parameter or computed using 
 `initial` and `chronology`.
 
+### Constructors
 The fundamental constructor of `CEvolution` uses `deepcopy` for the fields `infections`, 
 `removals`, and `cremovals` to avoid embarrassing bugs if the source lists are later modified!
 
@@ -722,15 +701,17 @@ the `CEvolution` meets required conditions when started with the proposal.
 abstract type AbstractInnovationStart end
 
 """
-
-$(TYPEDFIELDS)
-    
-The `InnovationStart_IS` information is a proposal of a positive integer to be used for the infection field
+The `InnovationStart_IS` supplies information for
+a proposal of a positive integer to be used for the infection field
 for the `SIR` for the new initial state, accompanied by a specific `Categorical` distribution
 to be used as prior to evaluate the proposal. Combined with a test
 that the result leads to a valid `CEvolution`,
 this carries out the equivalent of an independence sampler move (the acronym `_IS`
 refers to "Independence Sampler").
+
+### Fields
+$(TYPEDFIELDS)
+    
 ### Example
 ```jldoctest
 prior = Categorical(Real[0.8, 0.2])
@@ -768,8 +749,7 @@ end
 end
 
 """
-The `InnovationStart_sRWM` information is again
-simply a specific `Categorical` distribution `prior`
+The `InnovationStart_sRWM` supplies a specific `Categorical` distribution `prior`
 to be used in constructing a new proposal for the initial state,
 on range of integer values `1:nmax`.
 However using `rand` on this generates a `shift` `±1` equiprobably (hence `s` for "symmetric")
@@ -821,8 +801,7 @@ end
 end
 
 
-"""The `InnovationStart_aRWM` information is again
-simply a specific `Categorical` distribution `prior`
+"""The `InnovationStart_aRWM` again supplies a specific `Categorical` distribution `prior`
 to be used in constructing a new proposal for the initial state,
 on range of integer values `1:nmax`.
 Using `rand` on this generates a `shift` `±1` _not_ equiprobably (hence `a` for "asymmetric":

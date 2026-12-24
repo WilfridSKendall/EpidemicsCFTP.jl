@@ -57,7 +57,7 @@ end
 
 """
 Applies when used with `print`, being the string produced
-buy `repr`, and can be used 
+by `repr`; can be used 
 as input to produce a copy.
 ### Example
 ```jldoctest

@@ -24,10 +24,11 @@ makedocs(;
 
     pages=[
         "Introduction"             => "index.md",
-        "Types"                    => [
-            "Types for Incidents"     => "01a-Types-incidents.md",
-            "Types for evolutions"    => "01b-Types-evolutions.md"
-            ],
+        "Types"                    => "01-Types.md",
+#        "Types"                    => [
+#            "Types for Incidents"     => "01a-Types-incidents.md",
+#            "Types for evolutions"    => "01b-Types-evolutions.md"
+#            ],
         "Methods"                  => [
             "Methods for computation" => "02-Methods.md",
             "Methods for display"     => "03-Methods-show.md"

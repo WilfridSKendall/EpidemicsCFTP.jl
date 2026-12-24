@@ -1,5 +1,3 @@
-
-
 # Representing different kinds of environments
 `AbstractEnvironment` is a generic type for a collection of lists of `infections`,
 `removals` and `cremovals` (conditioned removals).
@@ -19,7 +17,13 @@ Instances should always possess fields as given in the table.
 
 ```@docs
 AbstractEnvironment
+```
+
+```@docs
 AbstractInnovation
+```
+```@docs
+
 AbstractEvolution
 ```
 

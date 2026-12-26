@@ -6,11 +6,12 @@ MODULE     := $(notdir $(LOCATION))
 GIT        := /usr/bin/git
 JULIA      := $(HOME)/.juliaup/bin/julia
 
-PYTHON 	:= /usr/bin/python2
-export PYTHONPATH=/home/wilfrid/lib/python
+#PYTHON 	:= /usr/bin/python2
+#export PYTHONPATH=$(HOME)/lib/python
 
 QUARTO     := /usr/local/bin/quarto
-CSL        := /home/wilfrid/lib/pandoc/CSL/ima-journal-of-applied-mathematics.csl
+#CSL        := $(HOME)/lib/pandoc/CSL/ima-journal-of-applied-mathematics.csl
+CSL        := ima-journal-of-applied-mathematics.csl
 src_files  := $(wildcard src/*.jl)
 doc_files  := $(wildcard docs/src/*.md) docs/src/graphics-setup.jl
 test_files :=$(wildcard test/*.jl)
@@ -86,10 +87,10 @@ virgin: ; rm -rf docs/build/*
 # ===================
 # GUI ENDS HERE
 
-# ----------------------------------------------
-# Automatic help (prints this helptext, or uses gui):
-help: ; $(PYTHON) "$(PYTHONPATH)/make/browser.py"
-gui: ; $(PYTHON) "$(PYTHONPATH)/make/browser.py" --gui
+## ----------------------------------------------
+## Automatic help (prints this helptext, or uses gui):
+#help: ; $(PYTHON) "$(PYTHONPATH)/make/browser.py"
+#gui: ; $(PYTHON) "$(PYTHONPATH)/make/browser.py" --gui
 
 
 serve: documentation

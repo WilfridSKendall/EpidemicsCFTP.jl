@@ -6,9 +6,9 @@ This is a `julia` package, currently under development, which is intended to imp
 
 Requirements
 ------------
-The package is implemented using `Julia` 1.13.5 (as of `24-12-2026`)
+The package is implemented using `Julia` 1.13.4 (as of `26-12-2026`)
 
-Preliminary requirements:
+Preliminary non-julia requirements:
 ```bash
 please apt install python3-pygments
 pip install mkdocs
@@ -60,8 +60,11 @@ or simply run the following in `bash`:
 make test
 ```
 
+(But note, you will need to edit `Makefile` to avoid local operating system peculiarities!)
+
 DocTests
 --------
+
 Working in `bash`,
 ```bash
 make doctest
@@ -79,5 +82,11 @@ PDF documentation
 For `pdf` format, working in `bash`,
 ```bash
 make pdf-format
+```
+
+Avoid unit tests by using
+
+```bash
+make quick-pdf-format
 ```
 

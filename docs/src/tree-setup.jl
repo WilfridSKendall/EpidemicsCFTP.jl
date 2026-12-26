@@ -1,7 +1,7 @@
 using EpidemicsCFTP
 import InteractiveUtils: subtypes
-using Term
-# NB https://fedeclaudi.github.io/Term.jl/stable/
+# using Term
+# # NB https://fedeclaudi.github.io/Term.jl/stable/
 """ 
 Prints hierarchy of sub-types of its argument.
 Concrete type are printed in bold and coloured red.
@@ -10,7 +10,7 @@ function typehierarchy_recursion(T::Type; level::Int=0)
     if level == 0
         println("Sub-types of\n", T)
     elseif isempty(subtypes(T))
-        print("        "^level, " └───"); println(@bold @red "$T")
+        print("        "^level, " └───"); println("**$T**") # println(@bold @red "$T")
     else
         print("        "^level, " └───"); println("$T")
     end

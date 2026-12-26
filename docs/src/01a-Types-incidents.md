@@ -10,39 +10,44 @@ const initial  = SIR(0.0, 5, 1, 0);
 include("../src/graphics-setup.jl")
 ```
 
+```@setup typehierarchy
+include("../src/tree-setup.jl")
+```
+
 # Abstract timed occurrences
 The generic type [`AbstractTimedOccurrence`](@ref) represents most time-based incidents in `EpidemicsCFTP`.
-All subtypes should possess
-a real-valued attribute `t` corresponding to a (process) time.
 ```@docs
 AbstractTimedOccurrence
 ```
-The type [`AbstractTimedOccurrence`](@ref) 
-has sub-types [`AbstractIncident`](@ref)  
+Here is its sub-type hierarchy:
+```@example typehierarchy
+typehierarchy_recursion(AbstractTimedOccurrence)  # hide
+```
+
+So the type [`AbstractTimedOccurrence`](@ref) 
+has two immediate sub-types: the abstract type [`AbstractIncident`](@ref)  
 (representing various kinds of _possible_ infections and removals)
-and [`SIR`](@ref)  
+and the concrete type [`SIR`](@ref)  
 (representing the state of the `S-I-R` 
 incident at a particular moment of time). 
 
 
 # The state of an epidemic
-The purpose of the type `SIR` is 
+The purpose of the concrete type `SIR` is 
 to provide a structure for recording the state of a `S-I-R` epidemic at a stipulated time, based on [`AbstractTimedOccurrence`](@ref).
 ```@docs
 SIR
 ```
 
 # Abstract incidents
-`AbstractIncident` is a generic type for incidents taking place in time, derived from [`AbstractTimedOccurrence`](@ref).
+`AbstractIncident` is an abstract type for generic incidents taking place in time, derived from [`AbstractTimedOccurrence`](@ref).
 ```@docs
 AbstractIncident
 ```
-
-The type [`AbstractIncident`](@ref) has sub-types
-[`AbstractRemoval`](@ref) and [`AbstractInfection`](@ref), generic incidents corresponding
-to potential removals and potential incidents respectively. [Figure 4.1](@ref Figure-4.1) 
-provides a visual key to the various concrete sub-types of 
-[`AbstractRemoval`](@ref) and [`AbstractInfection`](@ref).
+It has sub-types as follows:
+```@example typehierarchy
+typehierarchy_recursion(AbstractIncident) # hide
+```
 
 ```@example CFTP
 set_default_plot_size(theme.figwidth, 0.6theme.figheight)          # hide
@@ -111,14 +116,17 @@ set_default_plot_size(theme.figwidth, theme.figheight)             # hide
 [![Recognition chart for various varieties of abstract incidents.](image/key.png)](@id Figure-4.1) 
 
 ## `AbstractRemoval`
-`AbstractRemoval` is a generic sub-type of [`AbstractIncident`](@ref),
-itself possessing generic sub-types
-[`OperativeRemoval`](@ref) and [`NonOperativeRemoval`](@ref), used to distinguish between
+`AbstractRemoval` is a generic sub-type of [`AbstractIncident`](@ref).
+Here is its full sub-type hierarchy:
+```@example typehierarchy
+typehierarchy_recursion(AbstractRemoval) # hide
+```
+
+Concrete sub-types are divided according to the intermediate  generic sub-types
+[`OperativeRemoval`](@ref) and [`NonOperativeRemoval`](@ref), thus distinguishing between
 potential removal incidents
 according to whether or not they may form part of 
-an epidemic trajectory.
-
-Concrete sub-types are tabulated as follows:
+an epidemic trajectory:
 
 | _Type of `AbstractRemoval`_ | _Immediate parent type_       | _Explanation_                              |
 |:----------------------------|:------------------------------|:-------------------------------------------|
@@ -136,7 +144,12 @@ NonOperativeRemoval
 ```
 
 ## Two different kinds of [`OperativeRemoval`](@ref)s
-`Removal` and `CRemoval` represent specific potential removal incidents: 
+The sub-types of [`OperativeRemoval`](@ref)
+represent specific potential removal incidents:
+```@example typehierarchy
+typehierarchy_recursion(OperativeRemoval) # hide
+```
+In the conditioned case, `Removal` is reserved for removals which are never realized:
 `CRemoval` is reserved for realized removals (which in our application
 are always conditioned to happen).
 ```@docs
@@ -144,9 +157,8 @@ Removal
 CRemoval
 CRemoval(::AbstractRemoval)
 ```
-## Two kinds of [`NonOperativeRemoval`](@ref)
-`KilledRemoval` and `RemovalMarker` are further kinds of removal which will _never_ be realized.
-`RemovalMarker` occurs at the end of the epidemic for a time line which is never removed.
+`KilledRemoval` and `RemovalMarker` are further kinds of removal which end up _never_ be realized.
+`RemovalMarker` is used for the purposes of construction of the nofly zone discussed below.
 ```@docs
 KilledRemoval
 KilledRemoval(::AbstractRemoval)
@@ -155,11 +167,17 @@ RemovalMarker(::AbstractRemoval)
 ```
 
 # `AbstractInfection`
-`AbstractInfection` incidents are sub-typed as
+`AbstractInfection` 
+ is a further generic sub-type of [`AbstractIncident`](@ref).
+Here is its sub-type hierarchy:
+```@example typehierarchy
+typehierarchy_recursion(AbstractInfection) # hide
+```
+Generic sub-types
 [`OperativeInfection`](@ref) and [`NonOperativeInfection`](@ref),
-used to distinguishes between
+distinguish between
 potential infection incidents
-according to whether or not they are allowed to form part of 
+according to whether or not they have any chance of forming part of 
 an epidemic trajectory.
 
 Concrete sub-types are tabulated as follows:
@@ -213,8 +231,19 @@ InfectionMarker
 InfectionMarker(::InfectionMarker)
 ```
 
+
 # Abbreviations for `AbstractIncident`s
 It is often helpful to import or use the submodule `.abbreviations` in `EpidemicsCFTP`.
 ```@docs
 EpidemicsCFTP.abbreviations
+```
+This allows us, for example, to abbreviate `PInfection` by `P`,
+and `CRemoval` by `C` when programming code.
+
+
+# A convenience structure
+The following structure collects single-character abbreviations of various incidents
+for use in output.
+```@docs
+EpidemicsCFTP.TextualRepresentation
 ```

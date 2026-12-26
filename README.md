@@ -6,7 +6,7 @@ This is a `julia` package, currently under development, which is intended to imp
 
 Requirements
 ------------
-The package is implemented using `Julia` 1.13.3 (as of `23-11-2026`)
+The package is implemented using `Julia` 1.13.5 (as of `24-12-2026`)
 
 Preliminary requirements:
 ```bash

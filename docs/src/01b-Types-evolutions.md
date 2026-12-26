@@ -1,10 +1,23 @@
+
+```@setup typehierarchy
+include("../src/tree-setup.jl")
+```
+
 # Representing different kinds of environments
-`AbstractEnvironment` is a generic type for a collection of lists of `infections`,
+[`AbstractEnvironment`](@ref) is a generic type representing specific collections of lists of `infections`,
 `removals` and `cremovals` (conditioned removals).
-There are two abstract sub-types:
+Here is its sub-type hierarchy:
+```@example typehierarchy
+typehierarchy_recursion(AbstractEnvironment)  # hide
+```
+
+Two abstract sub-types
 [`AbstractInnovation`](@ref)
 and
-[`AbstractEvolution`](@ref).
+[`AbstractEvolution`](@ref) distinguish between collections determining 
+on the one hand
+innovations in algorithmic time,
+and on the other hand actual evolutions of the S-I-R epidemic.
 
 Instances should always possess fields as given in the table. 
 
@@ -28,7 +41,7 @@ AbstractEvolution
 ```
 
 # Two kinds of `AbstractInnovation`
-[`AbstractInnovation`](@ref) has one subtype:
+[`AbstractInnovation`](@ref) has one sub-type:
 `Innovation` fills the lists of an abstract environment with (typically simulated) contents
 of lists of the requisite infections or removals. 
 Instances should always possess fields as given in the table. 
@@ -57,7 +70,7 @@ Innovation(::Int, ::Vector{AbstractIncident})
     Consider testing whether `duration`, `α` and `β` (here and elsewhere) are positive!
 
 # Two kinds of `AbstractEvolution`
-[`AbstractEvolution`](@ref) has two subtypes:
+[`AbstractEvolution`](@ref) has two sub-types:
 `Evolution` carries out the simulation of an epidemic from a given initial `SIR` value,
 based on an [`Innovation`](@ref). 
 `CEvolution` does the same, but returns an error if it violates conditioning 
@@ -120,7 +133,14 @@ CEvolution(::SIR, ::Vector{AbstractIncident})
 CEvolution(::SIR, ::Innovation)
 ```
 
-# Innovations for initial states
+# Representing Innovations for initial states
+[`AbstractInnovationStart`](@ref) is a generic type representing specific
+innovations for proposals to change the starting value of the S-I=R epidemic.
+Here is its sub-type hierarchy:
+```@example typehierarchy
+typehierarchy_recursion(AbstractInnovationStart)  # hide
+```
+
 ```@docs
 AbstractInnovationStart
 InnovationStart_IS
@@ -130,8 +150,4 @@ InnovationStart_sRWM(::Vector{<: Real}, ::Real, ::Int)
 InnovationStart_aRWM
 InnovationStart_aRWM(::Vector{<: Real}, ::Real, ::Real, ::Int)
 ```
-# A convenience structure
-The following structure collects single-character abbreviations of various incidents.
-```@docs
-EpidemicsCFTP.TextualRepresentation
-```
+

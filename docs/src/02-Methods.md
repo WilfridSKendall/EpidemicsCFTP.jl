@@ -18,7 +18,7 @@ instances of
 [`AbstractIncident`](@ref)s.
 `AbstractInfection`s precede `AbstractRemoval`s if occurring at the same time `t`,
 additionally
-a pre-computed order of subtypes is employed:
+a pre-computed order of sub-types is employed:
 ```@docs
 EpidemicsCFTP.Removal_order
 ```
